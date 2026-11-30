@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lady Bulldogs Flag Football</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{--bg:#eef1ea;--cd:#fff;--tx:#17201a;--mu:#5d6b61;--ac:#1f5d3a;--ac-t:#fff;--hi:#e8590c;--ln:#d5dbd0;--bad:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1511;--cd:#18221b;--tx:#eaf0ea;--mu:#9bab9f;--ac:#4fae77;--ac-t:#07140c;--hi:#ff8a4c;--ln:#2a382e;--bad:#ff8f87;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1511;--cd:#18221b;--tx:#eaf0ea;--mu:#9bab9f;--ac:#4fae77;--ac-t:#07140c;--hi:#ff8a4c;--ln:#2a382e;--bad:#ff8f87;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+h1,h2,h3,.big{font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;font-weight:700;margin:0}
+main{max-width:1100px;margin:0 auto;padding:12px}
+header{display:flex;justify-content:space-between;align-items:center;padding:4px 2px 10px}
+h1{font-size:26px}.mu{color:var(--mu)}small{color:var(--mu)}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:10px;padding:14px;margin-bottom:12px}
+h2{font-size:24px;margin-bottom:8px}h3{font-size:20px;margin-bottom:8px}
+input{width:100%;font:inherit;padding:12px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx);margin-bottom:8px}
+.b{font:inherit;min-height:56px;padding:10px 12px;border-radius:8px;border:1px solid var(--ln);background:var(--cd);color:var(--tx);cursor:pointer;width:100%;text-align:left}
+.b:active{background:var(--bg)}.b:focus-visible,input:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+.pri{background:var(--ac);color:var(--ac-t);border-color:var(--ac);font-weight:600;text-align:center}
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.g{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.g2{grid-template-columns:repeat(2,1fr)}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.score div{background:var(--ac);color:var(--ac-t);border-radius:10px;padding:10px 14px}
+.score div+div{background:var(--cd);color:var(--tx);border:1px solid var(--ln)}
+.score .big{font-size:56px;line-height:1;display:block}
+.gm{display:grid;gap:12px}
+@media(min-width:860px){.gm{grid-template-columns:3fr 2fr}}
+.grp{font-weight:600;margin:6px 0}
+.log{max-height:46vh;overflow:auto}
+.log .row{border-bottom:1px solid var(--ln);padding:3px 0;margin:0;font-size:13px;line-height:1.25}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--cd);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;font:inherit;font-weight:600;padding:16px 4px;border:0;background:none;color:var(--mu);cursor:pointer}
+nav button[aria-current=true]{color:var(--ac);box-shadow:inset 0 3px var(--ac)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:5;padding:12px}
+.box{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:14px;padding:14px}
+.pl{min-height:64px;text-align:center}.pl .big{font-size:30px;display:block;line-height:1}.pl small{font-size:13px}
+.disp{font-family:"Barlow Condensed",sans-serif;font-size:52px;text-align:center;background:var(--cd);border:1px solid var(--ln);border-radius:8px;min-height:68px;margin-bottom:8px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kp .b{text-align:center;font-size:24px;min-height:62px}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--ln)}th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+th{color:var(--mu);font-weight:600}
+.chip{width:auto;min-height:44px;display:inline-block;margin:0 6px 6px 0}.chip[aria-pressed=true]{background:var(--ac);color:var(--ac-t)}
+.x{color:var(--bad)}
+.ib{font:inherit;width:32px;height:32px;min-height:0;padding:0;margin-left:4px;border:1px solid var(--ln);border-radius:6px;background:var(--cd);color:var(--tx);cursor:pointer;font-size:16px;line-height:1}.ib.x{color:var(--bad)}.ib:focus-visible{outline:3px solid var(--hi)}
+.lh h3{font-size:18px}
+.dz{display:block;border:2px dashed var(--ln);border-radius:10px;padding:16px;text-align:center;color:var(--mu);cursor:pointer;margin-bottom:10px}.dz.on{border-color:var(--hi);color:var(--tx);background:var(--bg)}.lh .chip{min-height:34px;font-size:14px;padding:4px 10px;margin:0 0 0 4px}
+.bs table{font-size:18px}.bs th,.bs td{text-align:center;padding:4px}.bs td:first-child,.bs th:first-child{text-align:left}.bs button{font:inherit;min-width:44px;min-height:44px;border:1px solid var(--ln);border-radius:8px;background:var(--cd);color:var(--tx);cursor:pointer}.bs button[aria-pressed=true]{background:var(--hi);color:#fff;border-color:var(--hi)}.bs .tot{font-family:"Barlow Condensed",sans-serif;font-size:30px;font-weight:700}
+.bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 8px}.bar .b{text-align:center;min-height:52px}.bar .b[aria-pressed=true]{background:var(--hi);border-color:var(--hi);color:#fff;font-weight:600}
+
+.live{display:inline-block;background:#c62828;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;margin-right:6px}
+.gb{display:block;margin-bottom:8px}
+</style></head>
+<body><main><header><h1 id="ttl">Lady Bulldogs Flag Football</h1><small id="sv">Loading...</small></header><div id="app"></div></main>
+<nav id="nav"></nav>
+<script>
+const ANN=false;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={teams:[],games:[]},flt='all',ofl='',srt={},view='games',gid=null,tf='',stid='',curTid=null;
+const team=()=>S.teams.find(t=>t.id==curTid)||{players:[]};
+const lv=t=>(t.level||'')+(t.gender?' '+t.gender:'');
+const pn=n=>((team().players.find(p=>p.n==n))||{}).name||'';
+const nm=n=>'#'+n+(pn(n)?' '+pn(n):'');
+const tdq=d=>d.sc==6?' TD':d.sc==2?' (2-pt conv)':d.sc==1?' (1-pt conv)':'';
+function desc(d){if(d.tr)return `${d.tr}-pt try (${d.a=='pass'?nm(d.qb)+(d.rec?' to '+nm(d.rec):''):nm(d.p)}): ${d.good}`;switch(d.a){
+case'pass':return d.res=='Complete'?`${nm(d.qb)} to ${nm(d.rec)}, ${d.yds} yds${tdq(d)}`:d.res=='Sacked'?`${nm(d.qb)} sacked, ${d.yds} yds lost`:`${nm(d.qb)} pass ${d.res.toLowerCase()}${d.rec?' to '+nm(d.rec):''}${d.drop=='Dropped'?' (drop)':''}`;
+case'run':return `${nm(d.p)} run, ${d.yds} yds${tdq(d)}`;
+case'fp':return `${d.kind}: ${nm(d.p)}${d.p2?' + '+nm(d.p2):''}${d.yds!==undefined?', '+d.yds+' yds lost':''}`;
+case'pd':return `Pass defended: ${nm(d.p)}`;
+case'hur':return `Hurry: ${nm(d.p)}`;
+case'int':return `Interception: ${nm(d.p)}, ${d.yds} yds${tdq(d)}`;
+case'punt':return `Punt: ${nm(d.p)}, ${d.yds} yds${d.in20=='Yes'?' (inside 20)':''}`;
+case'pr':return d.kind=='Fair catch'?`Fair catch: ${nm(d.p)}`:`Punt return: ${nm(d.p)}, ${d.yds} yds${tdq(d)}`;
+case'conv':return `${d.pts} try, ${nm(d.p)}: ${d.good}`;
+case'opp':return `Opponent scores ${d.pts}`;
+case'to':return `Timeout: ${d.side=='us'?'Us':'Opponent'}`;
+case'pen':return `Penalty on ${d.side=='Us'?'us'+(d.p?' '+nm(d.p):''):'opponent'}: ${d.type}`}}
+const pts=p=>p.tr?(p.good=='Good'?p.tr:0):p.a=='conv'?(p.good=='Good'?(p.pts=='2-point'?2:1):0):p.sc||0;
+const qpts=(g,side,q)=>{const m=(g.adj||{})[side+q];if(m!==undefined)return m;return g.plays.filter(p=>(p.q||1)==q&&(side=='us'?p.a!='opp':p.a=='opp')).reduce((s,p)=>s+(side=='us'?pts(p):(p.pts||0)),0)};
+const ours=g=>[1,2,3,4].reduce((s,q)=>s+qpts(g,'us',q),0);
+const theirs=g=>[1,2,3,4].reduce((s,q)=>s+qpts(g,'opp',q),0);
+const ft=g=>{const e=g.ev||'Non-league';if(ofl&&g.opp!=ofl)return false;return flt=='all'||(flt=='league'&&e=='League')||(flt=='non'&&(e=='Non-league'||e=='Tournament'))||(flt=='play'&&e=='Playoff')};
+function agg(tid,only){const gs=S.games.filter(g=>g.team==tid&&(only?g.id==only:ft(g))),D={};
+const r=n=>D[n]||(D[n]={x1a:0,x1m:0,x2a:0,x2m:0,itd:0,prtd:0,sd:0,sdy:0,tg:0,dr:0,pc:0,pa:0,py:0,pl:0,ptd:0,pi:0,car:0,ry:0,rl:0,rtd:0,rec:0,cy:0,cl:0,ctd:0,solo:0,asst:0,fpl:0,sk:0,ydl:0,hur:0,int:0,iy:0,pd:0,pu:0,puy:0,pul:0,i20:0,pr:0,pry:0,prl:0,fc:0,td:0,xa:0,pat:0,tp:0});
+gs.forEach(g=>g.plays.forEach(p=>{const T=p.sc==6,mx=Math.max;if(p.tr){const q=r(p.a=='pass'?(p.rec||p.qb):p.p),m=p.good=='Good';if(p.tr==2){q.x2a++;if(m){q.x2m++;q.tp+=2}}else{q.x1a++;if(m){q.x1m++;q.tp+=1}}return}
+if(p.a=='pass'){const q=r(p.qb);if(p.res=='Sacked'){q.sd++;q.sdy+=p.yds}else q.pa++;if(p.res=='Complete'){q.pc++;q.py+=p.yds;q.pl=mx(q.pl,p.yds);const c=r(p.rec);c.rec++;c.tg++;c.cy+=p.yds;c.cl=mx(c.cl,p.yds);if(T){q.ptd++;c.ctd++;c.td++}}else if(p.res=='Interception')q.pi++;if(p.res=='Incomplete'&&p.rec){const c=r(p.rec);c.tg++;if(p.drop=='Dropped')c.dr++}}
+if(p.a=='run'){const q=r(p.p);q.car++;q.ry+=p.yds;q.rl=mx(q.rl,p.yds);if(T){q.rtd++;q.td++}}
+if(p.a=='fp'){const a=r(p.p);if(p.p2){a.asst++;r(p.p2).asst++}else a.solo++;if(p.kind!='Flag pull')a.fpl++;if(p.kind=='Sack'){a.sk++;a.ydl+=p.yds}}
+if(p.a=='hur')r(p.p).hur++;if(p.a=='pd')r(p.p).pd++;
+if(p.a=='int'){const q=r(p.p);q.int++;q.iy+=p.yds;if(T){q.td++;q.itd++}}
+if(p.a=='punt'){const q=r(p.p);q.pu++;q.puy+=p.yds;q.pul=mx(q.pul,p.yds);if(p.in20=='Yes')q.i20++}
+if(p.a=='pr'){const q=r(p.p);if(p.kind!='Fair catch'){q.pr++;q.pry+=p.yds;q.prl=mx(q.prl,p.yds);if(T){q.td++;q.prtd++}}}
+if(p.a=='conv'){const q=r(p.p),m=p.good=='Good';if(p.pts=='2-point'){q.x2a++;if(m){q.x2m++;q.tp+=2}}else{q.x1a++;if(m){q.x1m++;q.tp+=1}}}
+}));return{D,gp:gs.length}}
+const f1=x=>x.toFixed(1),dv=(a,b)=>b?a/b:0,sp=s=>s.td*6+s.tp;
+const TB=[
+['Passing',s=>s.pa+s.sd,[['Comp','pc'],['Att','pa'],['Yds','py'],['Comp %',s=>f1(dv(s.pc*100,s.pa))],['Avg',s=>f1(dv(s.py,s.pc))],['Y/G',(s,g)=>f1(dv(s.py,g))],['TD','ptd'],['Int','pi'],['Lng','pl'],['Sckd','sd'],['Sck Yds','sdy']]],
+['Rushing',s=>s.car,[['Car','car'],['Yds','ry'],['Avg',s=>f1(dv(s.ry,s.car))],['Y/G',(s,g)=>f1(dv(s.ry,g))],['Long','rl'],['TD','rtd']]],
+['Receiving',s=>s.rec+s.tg,[['Tgt','tg'],['Rec','rec'],['Yds','cy'],['Avg',s=>f1(dv(s.cy,s.rec))],['Y/G',(s,g)=>f1(dv(s.cy,g))],['Long','cl'],['TD','ctd'],['Drops','dr']]],
+['Flag pulls',s=>s.solo+s.asst,[['Solo','solo'],['Asst','asst'],['Tot FPs',s=>s.solo+s.asst],['FP Loss','fpl'],['FP/G',(s,g)=>f1(dv(s.solo+s.asst,g))]]],
+['Sacks',s=>s.sk+s.hur,[['Sacks','sk'],['Ydl','ydl'],['S/G',(s,g)=>f1(dv(s.sk,g))],['Hur','hur']]],
+['Defensive stats',s=>s.int+s.pd,[['Int','int'],['Int Yds','iy'],['Int TD','itd'],['PD','pd']]],
+['Punts',s=>s.pu,[['P','pu'],['Yds','puy'],['Avg.',s=>f1(dv(s.puy,s.pu))],['Lng','pul'],['In 20','i20']]],
+['Punt returns',s=>s.pr,[['Ret','pr'],['Yds','pry'],['Avg',s=>f1(dv(s.pry,s.pr))],['Lng','prl'],['TD','prtd']]],
+['Scoring',s=>s.td+s.x1a+s.x2a,[['Tot Pts',sp],['P/G',(s,g)=>f1(dv(sp(s),g))],['TD','td'],['1-Pt',s=>s.x1m+'/'+s.x1a],['2-Pt',s=>s.x2m+'/'+s.x2a]]]];
+const half=g=>(g.q||1)<=2?1:2;
+const toLeft=(g,side)=>3-g.plays.filter(p=>p.a=='to'&&p.side==side&&((p.q||1)<=2?1:2)==half(g)).length;
+function topLine(D,nmf){const rows=Object.entries(D).map(([k,x])=>[k,x,x.td*6+x.ptd*3+x.tp+(x.py+x.ry+x.cy)/10+x.pc*.25+x.rec*.5+x.solo+x.asst*.5+x.sk*3+x.int*4+x.pd*1.5+x.hur*.75+x.iy/10-x.pi*3-x.dr]).sort((a,b)=>b[2]-a[2]);if(!rows.length||rows[0][2]<=0)return'';const k=rows[0][0],x=rows[0][1],b=[];if(x.td)b.push(x.td+' TD');if(x.pa)b.push(x.pc+'/'+x.pa+' passing for '+x.py+' yds'+(x.ptd?' and '+x.ptd+' TD':''));if(x.car)b.push(x.car+(x.car>1?' carries':' carry')+' for '+x.ry+' yds');if(x.rec)b.push(x.rec+(x.rec>1?' catches':' catch')+' for '+x.cy+' yds');if(x.solo+x.asst)b.push((x.solo+x.asst)+(x.solo+x.asst>1?' flag pulls':' flag pull'));if(x.sk)b.push(x.sk+(x.sk>1?' sacks':' sack'));if(x.int)b.push(x.int+(x.int>1?' interceptions':' interception'));if(x.pd)b.push(x.pd+(x.pd>1?' passes defended':' pass defended'));return'Top performer: '+nmf(k)+' - '+b.join(', ')+'.'}
+
+const cv=(c,s,g)=>parseFloat(typeof c[1]=='function'?c[1](s,g):s[c[1]])||0;
+const gTime=g=>{const d=Date.parse(String(g.date||'').replace(/^(\d{4}-\d\d-\d\d) /,'$1T'));return isNaN(d)?(g.u||0):d};
+const isLive=g=>(g.plays||[]).length>0&&Date.now()-(g.u||0)<30*60*1000;
+const tname=id=>{const t=S.teams.find(x=>x.id==id);return t?t.name+' '+lv(t):'Team'};
+function tables(D,gp,sk){return TB.map(([n,f,cols])=>{const rows=Object.entries(D).filter(([k,x])=>f(x)>0).sort((a,b)=>{const c=cols[srt[sk+n]];return c?cv(c,b[1],gp)-cv(c,a[1],gp):f(b[1])-f(a[1])});if(!rows.length)return'';return `<div class="card"><h3>${n}</h3><div class="sc"><table><tr><th>#</th><th>Name</th><th>GP</th>${cols.map((c,i)=>`<th data-a="sort" data-v="${sk}${n}|${i}" style="cursor:pointer">${c[0]}</th>`).join('')}</tr>${rows.map(([k,x])=>`<tr><td>${esc(k)}</td><td>${esc(pn(k))}</td><td>${gp}</td>${cols.map(c=>`<td>${typeof c[1]=='function'?c[1](x,gp):x[c[1]]}</td>`).join('')}</tr>`).join('')}</table></div></div>`}).join('')}
+function gRow(g){const t=S.teams.find(x=>x.id==g.team)||{name:'Team'};return `<button class="b gb" data-a="open" data-v="${esc(g.id)}"><div class="row" style="margin:0"><span>${isLive(g)?'<span class="live">LIVE</span>':''}<b>${esc(t.name)} ${esc(lv(t))}</b> vs ${esc(g.opp)}</span><b class="big" style="font-size:26px">${ours(g)}-${theirs(g)}</b></div><small>${esc(g.date)} &middot; ${esc(g.ev||'Non-league')}</small></button>`}
+function donate(){return window.DONATE?`<div class="card" style="text-align:center"><h3>Support the Lady Bulldogs</h3><p class="mu">Scan to donate to the booster club.</p><div id="qr" style="display:inline-block;background:#fff;padding:8px;border-radius:8px"></div></div>`:''}
+function vGames(){const gs=S.games.filter(g=>!tf||g.team==tf).sort((a,b)=>gTime(b)-gTime(a)),lg=gs.filter(isLive),rest=gs.filter(g=>!isLive(g));
+const sel=`<select id="tf" class="b" style="margin-bottom:8px"><option value="">All teams</option>${S.teams.map(t=>`<option value="${esc(t.id)}" ${tf==t.id?'selected':''}>${esc(t.name)} ${esc(lv(t))}</option>`).join('')}</select>`;
+return sel+(lg.length?`<h2>Live now</h2>${lg.map(gRow).join('')}`:'')+`<h2>${lg.length?'Other games':'Games'}</h2>${rest.map(gRow).join('')||'<div class="card"><p class="mu">No games yet. Check back at game time.</p></div>'}`+donate()}
+function vGame(){const g=S.games.find(x=>x.id==gid);if(!g){view='games';return vGames()}
+const t=S.teams.find(x=>x.id==g.team)||{id:'',name:'Team',players:[]};curTid=t.id;const q=g.q||1;
+const ro=(side,n)=>`<tr><td>${esc(n)}</td>${[1,2,3,4].map(i=>`<td>${qpts(g,side,i)}</td>`).join('')}<td class="tot">${side=='us'?ours(g):theirs(g)}</td></tr>`;
+const pl=(g.plays||[]).slice().reverse();
+let h=`<button class="b chip" data-a="back">All games</button><p style="margin:0 0 6px">${isLive(g)?'<span class="live">LIVE</span>':''}<small>${esc(g.date)} &middot; ${esc(g.ev||'Non-league')}</small></p>`;
+h+=`<div class="score"><div><small style="color:inherit">${esc(t.name)} ${esc(lv(t))}</small><span class="big">${ours(g)}</span></div><div><small>${esc(g.opp)}</small><span class="big">${theirs(g)}</span></div></div>`;
+h+=`<div class="card bs"><table><tr><th>Quarter</th>${[1,2,3,4].map(i=>`<th>${i}</th>`).join('')}<th>Total</th></tr>${ro('us',t.name)}${ro('opp',g.opp)}</table><small>Now: quarter ${q}. Timeouts left this half: ${esc(t.name)} ${toLeft(g,'us')}, ${esc(g.opp)} ${toLeft(g,'opp')}.</small></div>`;
+if(ANN){const D=agg(t.id,g.id).D,tp=topLine(D,nm);if(tp)h+=`<div class="card"><b>${esc(tp)}</b></div>`;h+=`<h2>Game stats</h2>${tables(D,1,'g')||'<div class="card"><p class="mu">No stats yet.</p></div>'}`}
+h+=`<div class="card"><h3>Play by play</h3><div class="log" style="max-height:none">${pl.map(p=>`<div class="row"><span>Q${p.q||1}: ${esc(desc(p))}</span></div>`).join('')||'<p class="mu">No plays yet.</p>'}</div></div>`;
+return h}
+function vStats(){if(!S.teams.length)return '<div class="card"><p class="mu">No teams yet.</p></div>';if(!S.teams.some(t=>t.id==stid))stid=S.teams[0].id;curTid=stid;
+const sel=`<select id="st" class="b" style="margin-bottom:8px">${S.teams.map(t=>`<option value="${esc(t.id)}" ${stid==t.id?'selected':''}>${esc(t.name)} ${esc(lv(t))}</option>`).join('')}</select>`;
+const {D,gp}=agg(stid);
+const fl=`<div class="card"><div class="grp">Games</div>${[['all','All games'],['league','League'],['non','Non-league'],['play','Playoffs']].map(([k,n])=>`<button class="b chip" aria-pressed="${flt==k}" data-a="flt" data-v="${k}">${n}</button>`).join('')}<p class="mu">${gp} game${gp==1?'':'s'} in this view. Tap a column heading to rank players.</p></div>`;
+return sel+fl+(tables(D,gp,'s')||'<div class="card"><p class="mu">Stats appear once plays are recorded.</p></div>')}
+function drawQR(){const e=$('#qr');if(!e||!window.DONATE||e.dataset.done)return;const go=()=>{e.dataset.done=1;new QRCode(e,{text:window.DONATE,width:170,height:170})};if(window.QRCode)go();else{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=go;document.head.appendChild(s)}}
+function R(){$('#app').innerHTML=view=='stats'?vStats():view=='game'?vGame():vGames();
+$('#nav').innerHTML=[['games','Games'],['stats','Season stats']].map(([k,n])=>`<button data-a="tab" data-v="${k}" aria-current="${(view=='game'?'games':view)==k}">${n}</button>`).join('');drawQR()}
+const H={tab:v=>{view=v;gid=null;R();scrollTo(0,0)},open:v=>{gid=v;view='game';R();scrollTo(0,0)},back:()=>{view='games';gid=null;R()},flt:v=>{flt=v;R()},sort:v=>{const[n,i]=v.split('|');srt[n]=+i;R()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&H[b.dataset.a])H[b.dataset.a](b.dataset.v)});
+document.addEventListener('change',e=>{if(e.target.id=='tf'){tf=e.target.value;R()}if(e.target.id=='st'){stid=e.target.value;R()}});
+window.setData=(d,cache)=>{S.teams=d.teams;S.games=d.games.filter(g=>g&&g.plays);const sv=$('#sv');sv.textContent=cache&&!navigator.onLine?'Offline. Showing the last saved scores.':cache?'Loading...':ANN?'Announcer view. Updates live.':'Updates live';const a=document.activeElement;if(a&&a.tagName=='SELECT')return;R()};
+window.setErr=e=>{$('#sv').textContent=e&&e.code=='permission-denied'?'Could not load. The database rules need to allow public reading.':'Could not load. Check your connection.'};
+window.setDonate=u=>{window.DONATE=u;R()};
+setInterval(()=>{const a=document.activeElement;if(!(a&&a.tagName=='SELECT'))R()},60000);
+R();
+</script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getFirestore,collection,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{firebaseConfig,DONATE_URL}from"./firebase-config.js";
+const fdb=getFirestore(initializeApp(firebaseConfig)),live={teams:[],games:[]};
+if(DONATE_URL)window.setDonate(DONATE_URL);
+['teams','games'].forEach(k=>onSnapshot(collection(fdb,k),snap=>{live[k]=snap.docs.map(d=>d.data()).filter(Boolean);window.setData(live,snap.metadata.fromCache)},e=>window.setErr(e)));
+</script>
+</body></html>
