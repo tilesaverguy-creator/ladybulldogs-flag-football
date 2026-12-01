@@ -78,7 +78,7 @@ case'pr':return d.kind=='Fair catch'?`Fair catch: ${nm(d.p)}`:`Punt return: ${nm
 case'conv':return `${d.pts} try, ${nm(d.p)}: ${d.good}`;
 case'opp':return `Opponent scores ${d.pts}`;
 case'to':return `Timeout: ${d.side=='us'?'Us':'Opponent'}`;
-case'pen':return `Penalty on ${d.side=='Us'?'us'+(d.p?' '+nm(d.p):''):'opponent'}: ${d.type}`}}
+case'pos':return `${d.reason}: ${d.fieldAfter.side==='us'?'Us':'Opponent'} ball, ${spotName(d.fieldAfter.x)}, ${situation(d.fieldAfter)}`;case'pen':return `Penalty on ${d.side=='Us'?'us'+(d.p?' '+nm(d.p):''):'opponent'}: ${d.type}`}}
 const pts=p=>p.tr?(p.good=='Good'?p.tr:0):p.a=='conv'?(p.good=='Good'?(p.pts=='2-point'?2:1):0):p.sc||0;
 const qpts=(g,side,q)=>{const m=(g.adj||{})[side+q];if(m!==undefined)return m;return g.plays.filter(p=>(p.q||1)==q&&(side=='us'?p.a!='opp':p.a=='opp')).reduce((s,p)=>s+(side=='us'?pts(p):(p.pts||0)),0)};
 const ours=g=>[1,2,3,4].reduce((s,q)=>s+qpts(g,'us',q),0);
@@ -121,6 +121,17 @@ function donate(){return window.DONATE?`<div class="card" style="text-align:cent
 function vGames(){const gs=S.games.filter(g=>!tf||g.team==tf).sort((a,b)=>gTime(b)-gTime(a)),lg=gs.filter(isLive),rest=gs.filter(g=>!isLive(g));
 const sel=`<select id="tf" class="b" style="margin-bottom:8px"><option value="">All teams</option>${S.teams.map(t=>`<option value="${esc(t.id)}" ${tf==t.id?'selected':''}>${esc(t.name)} ${esc(lv(t))}</option>`).join('')}</select>`;
 return sel+(lg.length?`<h2>Live now</h2>${lg.map(gRow).join('')}`:'')+`<h2>${lg.length?'Other games':'Games'}</h2>${rest.map(gRow).join('')||'<div class="card"><p class="mu">No games yet. Check back at game time.</p></div>'}`+donate()}
+
+const spotName=x=>x===40?'40':x===0?'VV goal':x===80?'OPP goal':x<40?'VV '+x:'OPP '+(80-x);
+const progress=(x,side)=>side==='us'?x:80-x;
+const newState=(side,x)=>({side,x,down:1,target:Math.min(80,(Math.floor(progress(x,side)/20)+1)*20)});
+function field(g){let z=null;for(const p of g.plays||[])if(p.fieldAfter)z=p.fieldAfter;return z}
+const situation=z=>!z?'Set possession':z.down>4?'Change possession':z.down+(z.down===1?'st':z.down===2?'nd':z.down===3?'rd':'th')+' & '+(z.target===80?'Goal':Math.max(0,z.target-progress(z.x,z.side)));
+function advance(z,x){let n={...z,x};if(progress(x,z.side)>=z.target&&z.target<80)n=newState(z.side,x);else n.down++;return n}
+const spots=()=>Array.from({length:81},(_,x)=>[String(x),spotName(x)]);
+async function chooseSpot(title,x){const r=await dlg(title,[{l:'Ball position',o:spots(),v:String(x)}],'Confirm');return r?Number(r[0]):null}
+function timeLabel(g){return g.clockText||''}
+function fanField(g){const z=field(g);if(!z)return '';const x=20+z.x*4,mark=20+(z.side==='us'?z.target:80-z.target)*4;const last=[...g.plays].reverse().find(p=>p.time);return `<div class="card"><div class="row"><b>${esc(z.side==='us'?'Virgin Valley':g.opp)} possession</b><b>${esc(situation(z))} · ${esc(spotName(z.x))}</b></div>${last?`<small>Last recorded play: ${esc(last.time)}</small>`:''}<svg viewBox="0 0 360 110" width="100%" role="img" aria-label="Football field"><rect x="1" y="5" width="358" height="100" fill="#246c3c"/><rect x="1" y="5" width="19" height="100" fill="#123b23"/><rect x="340" y="5" width="19" height="100" fill="#303a33"/>${Array.from({length:17},(_,i)=>`<line x1="${20+i*20}" x2="${20+i*20}" y1="5" y2="105" stroke="white" opacity="${i%4===0?1:.25}"/>`).join('')}${[10,20,30,40,50,60,70].map(y=>`<text x="${20+y*4}" y="22" fill="white" font-size="10" text-anchor="middle">${Math.min(y,80-y)}</text>`).join('')}<line x1="${mark}" x2="${mark}" y1="5" y2="105" stroke="#facc15" stroke-width="3"/><line x1="${x}" x2="${x}" y1="5" y2="105" stroke="#60a5fa" stroke-width="3"/><ellipse cx="${x}" cy="55" rx="9" ry="5" fill="#a36b40" stroke="white"/><text x="180" y="95" fill="white" text-anchor="middle" font-size="11">${z.side==='us'?'VV →':'← OPP'}</text></svg><small>Blue: ball position · Yellow: first down / goal</small></div>`}
 function vGame(){const g=S.games.find(x=>x.id==gid);if(!g){view='games';return vGames()}
 const t=S.teams.find(x=>x.id==g.team)||{id:'',name:'Team',players:[]};curTid=t.id;const q=g.q||1;
 const ro=(side,n)=>`<tr><td>${esc(n)}</td>${[1,2,3,4].map(i=>`<td>${qpts(g,side,i)}</td>`).join('')}<td class="tot">${side=='us'?ours(g):theirs(g)}</td></tr>`;
@@ -128,8 +139,8 @@ const pl=(g.plays||[]).slice().reverse();
 let h=`<button class="b chip" data-a="back">All games</button><p style="margin:0 0 6px">${isLive(g)?'<span class="live">LIVE</span>':''}<small>${esc(g.date)} &middot; ${esc(g.ev||'Non-league')}</small></p>`;
 h+=`<div class="score"><div><small style="color:inherit">${esc(t.name)} ${esc(lv(t))}</small><span class="big">${ours(g)}</span></div><div><small>${esc(g.opp)}</small><span class="big">${theirs(g)}</span></div></div>`;
 h+=`<div class="card bs"><table><tr><th>Quarter</th>${[1,2,3,4].map(i=>`<th>${i}</th>`).join('')}<th>Total</th></tr>${ro('us',t.name)}${ro('opp',g.opp)}</table><small>Now: quarter ${q}. Timeouts left this half: ${esc(t.name)} ${toLeft(g,'us')}, ${esc(g.opp)} ${toLeft(g,'opp')}.</small></div>`;
-if(ANN){const D=agg(t.id,g.id).D,tp=topLine(D,nm);if(tp)h+=`<div class="card"><b>${esc(tp)}</b></div>`;h+=`<h2>Game stats</h2>${tables(D,1,'g')||'<div class="card"><p class="mu">No stats yet.</p></div>'}`}
-h+=`<div class="card"><h3>Play by play</h3><div class="log" style="max-height:none">${pl.map(p=>`<div class="row"><span>Q${p.q||1}: ${esc(desc(p))}</span></div>`).join('')||'<p class="mu">No plays yet.</p>'}</div></div>`;
+h+=fanField(g);if(ANN){const D=agg(t.id,g.id).D,tp=topLine(D,nm);if(tp)h+=`<div class="card"><b>${esc(tp)}</b></div>`;h+=`<h2>Game stats</h2>${tables(D,1,'g')||'<div class="card"><p class="mu">No stats yet.</p></div>'}`}
+h+=`<div class="card"><h3>Play by play</h3><div class="log" style="max-height:none">${pl.map(p=>`<div class="row"><span>Q${p.q||1}${p.time?' · '+esc(p.time):''}: ${esc(desc(p))}${p.fieldEnd!=null?' · Ball on '+esc(spotName(p.fieldEnd)):''}</span></div>`).join('')||'<p class="mu">No plays yet.</p>'}</div></div>`;
 return h}
 function vStats(){if(!S.teams.length)return '<div class="card"><p class="mu">No teams yet.</p></div>';if(!S.teams.some(t=>t.id==stid))stid=S.teams[0].id;curTid=stid;
 const sel=`<select id="st" class="b" style="margin-bottom:8px">${S.teams.map(t=>`<option value="${esc(t.id)}" ${stid==t.id?'selected':''}>${esc(t.name)} ${esc(lv(t))}</option>`).join('')}</select>`;
@@ -158,12 +169,12 @@ const live={teams:[],games:[]},got={};let lastOk=0;
 if(DONATE_URL)window.setDonate(DONATE_URL);
 const conv=s=>s.docs.map(d=>{const o=d.data();if(o&&o.su&&o.su.toMillis)o.su=o.su.toMillis();return o}).filter(Boolean);
 const apply=(k,s)=>{live[k]=conv(s);if(!s.metadata.fromCache)got[k]=true;if(!s.metadata.fromCache)lastOk=Date.now();window.setData(live,!(got.teams&&got.games))};
-function listen(k,n){onSnapshot(collection(fdb,k),{includeMetadataChanges:true},s=>{n=0;apply(k,s)},e=>{window.setErr(e);setTimeout(()=>listen(k,n+1),Math.min(60000,3000*Math.pow(2,n)))})}
+function listen(k,n){onSnapshot(collection(fdb,k),{includeMetadataChanges:true},s=>{n=0;apply(k,s)},e=>{window.setErr(e);setTimeout(()=>listen(k,n+1),e.code==='resource-exhausted'?3600000:Math.min(300000,3000*Math.pow(2,n)))})}
 ['teams','games'].forEach(k=>listen(k,0));
 async function pull(){try{for(const k of['teams','games'])apply(k,await getDocsFromServer(collection(fdb,k)))}catch(e){window.setErr(e)}}
 window.refreshNow=pull;
-setInterval(()=>{if(document.visibilityState!='hidden'&&(!(got.teams&&got.games)||Date.now()-lastOk>120000))pull()},20000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')pull()});
-addEventListener('online',pull);
+
+
+
 </script>
 </body></html>
