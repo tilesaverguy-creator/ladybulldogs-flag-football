@@ -54,7 +54,7 @@ th{color:var(--mu);font-weight:600}
 .live{display:inline-block;background:#c62828;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;margin-right:6px}
 .gb{display:block;margin-bottom:8px}
 </style></head>
-<body><main><header><h1 id="ttl">Lady Bulldogs Flag Football</h1><small id="sv">Loading...</small></header><div id="app"></div></main>
+<body><main><header><h1 id="ttl">Lady Bulldogs Flag Football</h1><small id="sv" style="cursor:pointer">Loading...</small></header><div id="app"></div></main>
 <nav id="nav"></nav>
 <script>
 const ANN=true;
@@ -112,8 +112,8 @@ const toLeft=(g,side)=>3-g.plays.filter(p=>p.a=='to'&&p.side==side&&((p.q||1)<=2
 function topLine(D,nmf){const rows=Object.entries(D).map(([k,x])=>[k,x,x.td*6+x.ptd*3+x.tp+(x.py+x.ry+x.cy)/10+x.pc*.25+x.rec*.5+x.solo+x.asst*.5+x.sk*3+x.int*4+x.pd*1.5+x.hur*.75+x.iy/10-x.pi*3-x.dr]).sort((a,b)=>b[2]-a[2]);if(!rows.length||rows[0][2]<=0)return'';const k=rows[0][0],x=rows[0][1],b=[];if(x.td)b.push(x.td+' TD');if(x.pa)b.push(x.pc+'/'+x.pa+' passing for '+x.py+' yds'+(x.ptd?' and '+x.ptd+' TD':''));if(x.car)b.push(x.car+(x.car>1?' carries':' carry')+' for '+x.ry+' yds');if(x.rec)b.push(x.rec+(x.rec>1?' catches':' catch')+' for '+x.cy+' yds');if(x.solo+x.asst)b.push((x.solo+x.asst)+(x.solo+x.asst>1?' flag pulls':' flag pull'));if(x.sk)b.push(x.sk+(x.sk>1?' sacks':' sack'));if(x.int)b.push(x.int+(x.int>1?' interceptions':' interception'));if(x.pd)b.push(x.pd+(x.pd>1?' passes defended':' pass defended'));return'Top performer: '+nmf(k)+' - '+b.join(', ')+'.'}
 
 const cv=(c,s,g)=>parseFloat(typeof c[1]=='function'?c[1](s,g):s[c[1]])||0;
-const gTime=g=>{const d=Date.parse(String(g.date||'').replace(/^(\d{4}-\d\d-\d\d) /,'$1T'));return isNaN(d)?(g.u||0):d};
-const isLive=g=>(g.plays||[]).length>0&&Date.now()-(g.u||0)<30*60*1000;
+const gTime=g=>{const d=Date.parse(String(g.date||'').replace(/^(\d{4}-\d\d-\d\d) /,'$1T'));return isNaN(d)?(g.su||g.u||0):d};
+const isLive=g=>(g.plays||[]).length>0&&Date.now()-(g.su||g.u||0)<45*60*1000;
 const tname=id=>{const t=S.teams.find(x=>x.id==id);return t?t.name+' '+lv(t):'Team'};
 function tables(D,gp,sk){return TB.map(([n,f,cols])=>{const rows=Object.entries(D).filter(([k,x])=>f(x)>0).sort((a,b)=>{const c=cols[srt[sk+n]];return c?cv(c,b[1],gp)-cv(c,a[1],gp):f(b[1])-f(a[1])});if(!rows.length)return'';return `<div class="card"><h3>${n}</h3><div class="sc"><table><tr><th>#</th><th>Name</th><th>GP</th>${cols.map((c,i)=>`<th data-a="sort" data-v="${sk}${n}|${i}" style="cursor:pointer">${c[0]}</th>`).join('')}</tr>${rows.map(([k,x])=>`<tr><td>${esc(k)}</td><td>${esc(pn(k))}</td><td>${gp}</td>${cols.map(c=>`<td>${typeof c[1]=='function'?c[1](x,gp):x[c[1]]}</td>`).join('')}</tr>`).join('')}</table></div></div>`}).join('')}
 function gRow(g){const t=S.teams.find(x=>x.id==g.team)||{name:'Team'};return `<button class="b gb" data-a="open" data-v="${esc(g.id)}"><div class="row" style="margin:0"><span>${isLive(g)?'<span class="live">LIVE</span>':''}<b>${esc(t.name)} ${esc(lv(t))}</b> vs ${esc(g.opp)}</span><b class="big" style="font-size:26px">${ours(g)}-${theirs(g)}</b></div><small>${esc(g.date)} &middot; ${esc(g.ev||'Non-league')}</small></button>`}
@@ -142,18 +142,28 @@ $('#nav').innerHTML=[['games','Games'],['stats','Season stats']].map(([k,n])=>`<
 const H={tab:v=>{view=v;gid=null;R();scrollTo(0,0)},open:v=>{gid=v;view='game';R();scrollTo(0,0)},back:()=>{view='games';gid=null;R()},flt:v=>{flt=v;R()},sort:v=>{const[n,i]=v.split('|');srt[n]=+i;R()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&H[b.dataset.a])H[b.dataset.a](b.dataset.v)});
 document.addEventListener('change',e=>{if(e.target.id=='tf'){tf=e.target.value;R()}if(e.target.id=='st'){stid=e.target.value;R()}});
-window.setData=(d,cache)=>{S.teams=d.teams;S.games=d.games.filter(g=>g&&g.plays);const sv=$('#sv');sv.textContent=cache&&!navigator.onLine?'Offline. Showing the last saved scores.':cache?'Loading...':ANN?'Announcer view. Updates live.':'Updates live';const a=document.activeElement;if(a&&a.tagName=='SELECT')return;R()};
-window.setErr=e=>{$('#sv').textContent=e&&e.code=='permission-denied'?'Could not load. The database rules need to allow public reading.':'Could not load. Check your connection.'};
+window.setData=(d,cache)=>{S.teams=d.teams;S.games=d.games.filter(g=>g&&g.plays);const sv=$('#sv');sv.textContent=cache&&!navigator.onLine?'Offline. Showing the last saved scores.':cache?'Loading... tap to refresh':(ANN?'Announcer view. ':'')+'Live, updated '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});const a=document.activeElement;if(a&&a.tagName=='SELECT')return;R()};
+window.setErr=e=>{$('#sv').textContent=e&&e.code=='permission-denied'?'Could not load. The database rules need to allow public reading.':'Reconnecting... tap to refresh'};
+document.addEventListener('click',e=>{if(e.target.closest('#sv')&&window.refreshNow)window.refreshNow()});
 window.setDonate=u=>{window.DONATE=u;R()};
 setInterval(()=>{const a=document.activeElement;if(!(a&&a.tagName=='SELECT'))R()},60000);
 R();
 </script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import{getFirestore,collection,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{initializeFirestore,getFirestore,collection,onSnapshot,getDocsFromServer}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import{firebaseConfig,DONATE_URL}from"./firebase-config.js";
-const fdb=getFirestore(initializeApp(firebaseConfig)),live={teams:[],games:[]};
+const app=initializeApp(firebaseConfig);let fdb;try{fdb=initializeFirestore(app,{experimentalAutoDetectLongPolling:true})}catch(e){fdb=getFirestore(app)}
+const live={teams:[],games:[]},got={};let lastOk=0;
 if(DONATE_URL)window.setDonate(DONATE_URL);
-['teams','games'].forEach(k=>onSnapshot(collection(fdb,k),snap=>{live[k]=snap.docs.map(d=>d.data()).filter(Boolean);window.setData(live,snap.metadata.fromCache)},e=>window.setErr(e)));
+const conv=s=>s.docs.map(d=>{const o=d.data();if(o&&o.su&&o.su.toMillis)o.su=o.su.toMillis();return o}).filter(Boolean);
+const apply=(k,s)=>{live[k]=conv(s);if(!s.metadata.fromCache)got[k]=true;if(!s.metadata.fromCache)lastOk=Date.now();window.setData(live,!(got.teams&&got.games))};
+function listen(k,n){onSnapshot(collection(fdb,k),{includeMetadataChanges:true},s=>{n=0;apply(k,s)},e=>{window.setErr(e);setTimeout(()=>listen(k,n+1),Math.min(60000,3000*Math.pow(2,n)))})}
+['teams','games'].forEach(k=>listen(k,0));
+async function pull(){try{for(const k of['teams','games'])apply(k,await getDocsFromServer(collection(fdb,k)))}catch(e){window.setErr(e)}}
+window.refreshNow=pull;
+setInterval(()=>{if(document.visibilityState!='hidden'&&(!(got.teams&&got.games)||Date.now()-lastOk>120000))pull()},20000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')pull()});
+addEventListener('online',pull);
 </script>
 </body></html>

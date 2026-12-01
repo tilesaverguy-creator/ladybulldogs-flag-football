@@ -13,6 +13,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,s
 h1,h2,h3,.big{font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;font-weight:700;margin:0}
 main{max-width:1100px;margin:0 auto;padding:12px}
 header{display:flex;justify-content:space-between;align-items:center;padding:4px 2px 10px}
+#sv{cursor:pointer;padding:4px 10px;border-radius:999px;border:1px solid var(--ln);background:var(--cd);font-size:13px}#sv[data-s=ok]{background:#dff3e4;color:#14532d;border-color:#9fd3ae}#sv[data-s=warn]{background:#fff1d6;color:#7a4b00;border-color:#e8c27a}#sv[data-s=bad]{background:#fde1de;color:#8a1810;border-color:#e9a39d}@media(prefers-color-scheme:dark){#sv[data-s=ok]{background:#173826;color:#bdebcb;border-color:#2c6b46}#sv[data-s=warn]{background:#40300f;color:#f3d391;border-color:#7a5c1c}#sv[data-s=bad]{background:#4a1c18;color:#ffc3bd;border-color:#8a342d}}
 h1{font-size:26px}.mu{color:var(--mu)}small{color:var(--mu)}
 .card{background:var(--cd);border:1px solid var(--ln);border-radius:10px;padding:14px;margin-bottom:12px}
 h2{font-size:24px;margin-bottom:8px}h3{font-size:20px;margin-bottom:8px}
@@ -51,14 +52,13 @@ th{color:var(--mu);font-weight:600}
 .bs table{font-size:18px}.bs th,.bs td{text-align:center;padding:4px}.bs td:first-child,.bs th:first-child{text-align:left}.bs button{font:inherit;min-width:44px;min-height:44px;border:1px solid var(--ln);border-radius:8px;background:var(--cd);color:var(--tx);cursor:pointer}.bs button[aria-pressed=true]{background:var(--hi);color:#fff;border-color:var(--hi)}.bs .tot{font-family:"Barlow Condensed",sans-serif;font-size:30px;font-weight:700}
 .bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 8px}.bar .b{text-align:center;min-height:52px}.bar .b[aria-pressed=true]{background:var(--hi);border-color:var(--hi);color:#fff;font-weight:600}
 </style></head>
-<body><main><header><h1 id="ttl">Stat Tracker</h1><span><small id="sv">Saved on this device</small> <button class="ib" data-a="signout" style="width:auto;padding:0 8px;font-size:13px">Sign out</button></span></header><div id="app"></div></main>
+<body><main><header><h1 id="ttl">Stat Tracker</h1><span><small id="sv" data-s="warn" role="button" tabindex="0">Starting...</small> <button class="ib" data-a="signout" style="width:auto;padding:0 8px;font-size:13px">Sign out</button></span></header><div id="app"></div></main>
 <nav id="nav"></nav>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S={teams:[],team:null,game:null,games:[]};
 try{S=JSON.parse(localStorage.getItem('fft1'))||S}catch(e){}
-const save=()=>{try{localStorage.setItem('fft1',JSON.stringify(S))}catch(e){$('#sv').textContent='Could not save'}clearTimeout(pt);pt=setTimeout(push,800)};
 let view='game',draft=null,pto='',flt='all',ofl='',bso=false,srt={};
 const OPP=['Shadow Ridge','Sierra Vista','Desert Oasis','Arbor View','Liberty','Bishop Gorman','Palo Verde','Sports Leadership & Management','Virgin Valley','Southeast Career Tech','Coronado','Pinecrest Academy Cadence','Green Valley','Centennial','Legacy','Spring Valley','Mater Academy East Las Vegas','Las Vegas','Clark','Mojave','Canyon Springs','Cimarron-Memorial','Pinecrest Academy Sloan Canyon','Faith Lutheran','Boulder City','Foothill','Doral Academy Red Rock','Moapa Valley','Durango','Basic','Bonanza','Rancho','Chaparral','Somerset Sky Pointe','DPAC Nevada','Desert Pines','Silverado','Amplus Academy','Western','Coral Academy of Science Las Vegas','Cheyenne','Valley','Eldorado','Del Sol','Pahrump Valley','Sunrise Mountain'].sort();
 const LVS=['Varsity','JV','B Team','Middle School'];
@@ -98,8 +98,8 @@ document.addEventListener('dragleave',()=>{const z=$('#dz');if(z)z.classList.rem
 document.addEventListener('drop',e=>{e.preventDefault();const z=$('#dz');if(z)z.classList.remove('on');if(e.target.closest&&e.target.closest('#dz')&&e.dataTransfer&&e.dataTransfer.files.length)impFile(e.dataTransfer.files[0])});
 function seedRoles(q){const t=team(),ids=t.players.map(p=>p.n),pg=S.games.filter(x=>x.team==S.team).slice(-1)[0],o=(pg&&pg.roles)||{},k=r=>(o[r]||[]).filter(n=>ids.includes(n));return{qb:q?[q]:k('qb'),rb:k('rb'),wr:k('wr'),pu:k('pu')}}
 function topLine(D,nmf){const rows=Object.entries(D).map(([k,x])=>[k,x,x.td*6+x.ptd*3+x.tp+(x.py+x.ry+x.cy)/10+x.pc*.25+x.rec*.5+x.solo+x.asst*.5+x.sk*3+x.int*4+x.pd*1.5+x.hur*.75+x.iy/10-x.pi*3-x.dr]).sort((a,b)=>b[2]-a[2]);if(!rows.length||rows[0][2]<=0)return'';const k=rows[0][0],x=rows[0][1],b=[];if(x.td)b.push(x.td+' TD');if(x.pa)b.push(x.pc+'/'+x.pa+' passing for '+x.py+' yds'+(x.ptd?' and '+x.ptd+' TD':''));if(x.car)b.push(x.car+(x.car>1?' carries':' carry')+' for '+x.ry+' yds');if(x.rec)b.push(x.rec+(x.rec>1?' catches':' catch')+' for '+x.cy+' yds');if(x.solo+x.asst)b.push((x.solo+x.asst)+(x.solo+x.asst>1?' flag pulls':' flag pull'));if(x.sk)b.push(x.sk+(x.sk>1?' sacks':' sack'));if(x.int)b.push(x.int+(x.int>1?' interceptions':' interception'));if(x.pd)b.push(x.pd+(x.pd>1?' passes defended':' pass defended'));return'Top performer: '+nmf(k)+' - '+b.join(', ')+'.'}
-async function rm(kind,id){gone.add(kind+id);delete lastSig[kind+id];if(db&&canW){try{await db.collection(kind).doc(id).delete()}catch(e){}}}
-const uid=()=>Math.random().toString(36).slice(2,9);
+function rm(){}
+const uid=()=>crypto.randomUUID();
 const team=()=>S.teams.find(t=>t.id==S.team);
 const game=()=>S.games.find(g=>g.id==S.game);
 const pn=n=>((team().players.find(p=>p.n==n))||{}).name||'';
@@ -256,36 +256,80 @@ ok:()=>{if(draft.val===''||draft.val=='-')return;set(cur().k,parseInt(draft.val,
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&H[b.dataset.a])H[b.dataset.a](b.dataset.v)});
 document.addEventListener('change',e=>{if(e.target.id=='rf'){impFile(e.target.files[0]);e.target.value=''}if(e.target.id=='of'){ofl=e.target.value;R()}if(e.target.id=='tl'){rl=e.target.value;R()}if(e.target.id=='td'){rd=e.target.value;R()}});
-/* cloud sync: local first, shared teams and games kept in the shared database */
-let db=null,pt=0,canW=true;const lastSig={},first={},setSt=m=>{const e=$('#sv');if(e)e.textContent=m};
-const sig=o=>{const r=Object.assign({},o);delete r.u;return JSON.stringify(r)};
-function adopt(kind,d){if(gone.has(kind+d.id))return false;const arr=kind=='teams'?S.teams:S.games,i=arr.findIndex(x=>x.id==d.id);if(i<0)arr.push(d);else if((d.u||0)>(arr[i].u||0))arr[i]=d;else return false;lastSig[kind+d.id]=sig(d);return true}
-async function push(){if(!db||!canW||!(first.teams&&first.games))return;for(const[kind,arr]of[['teams',S.teams],['games',S.games]])for(const o of arr){const s=sig(o),k=kind+o.id;if(lastSig[k]===s)continue;o.u=Date.now();try{await db.collection(kind).doc(o.id).set(JSON.parse(JSON.stringify(o)));lastSig[k]=s}catch(e){if(e&&(e.code=='permission-denied'||e.code=='invalid_argument')){canW=false;setSt('Signed in, but not allowed to save. Ask the head coach.')}else setSt('Saved on this device, will sync when online');return}}setSt('Synced')}
-const onSnap=kind=>snap=>{let ch=false;const ids=new Set(snap.docs.map(x=>x.id));if(!(snap.metadata&&snap.metadata.fromCache)){const k0=kind=='teams'?'teams':'games',keep=S[k0].filter(o=>!seen.has(kind+o.id)||ids.has(o.id));if(keep.length!=S[k0].length){S[k0]=keep;ch=true;if(!team())S.team=S.teams.length?S.teams[0].id:null;if(!game())S.game=null}}snap.docs.forEach(x=>{seen.add(kind+x.id);const d=x.data();if(d&&d.id&&adopt(kind,JSON.parse(JSON.stringify(d))))ch=true});first[kind]=true;if(ch){if(!S.team&&S.teams.length)S.team=S.teams[0].id;try{localStorage.setItem('fft1',JSON.stringify(S))}catch(e){}if(!draft)R()}push()};
-let unsubs=[];
-window.startSync=shim=>{window.stopSync();db=shim;canW=true;setSt('Connecting...');['teams','games'].forEach(k=>unsubs.push(db.collection(k).onSnapshot(onSnap(k),()=>setSt('Sync problem. Still saved on this device'))))};
-window.stopSync=()=>{unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];db=null;first.teams=false;first.games=false};
-addEventListener('online',()=>push());setInterval(()=>push(),20000);
+/* v3: durable operation journal, server transactions, explicit acknowledgments */
+const SITE_VERSION='v3 2026-12-01', K3='fft_v3';
+const clone=o=>JSON.parse(JSON.stringify(o)), stable=o=>JSON.stringify(o,Object.keys(o||{}).sort());
+const clean=o=>{const x=clone(o);delete x.su;delete x.u;delete x._acks;return x};
+const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const docs=()=>Object.fromEntries(['teams','games'].flatMap(k=>S[k].map(o=>[k+'/'+o.id,clean(o)])));
+let J={device:crypto.randomUUID(),seq:0,queue:[],state:S}, storageError='', migration=false;
+try{const x=JSON.parse(localStorage.getItem(K3));if(x&&x.state&&Array.isArray(x.queue)){J=x;S=J.state}else migration=S.teams.length+S.games.length>0}catch(e){storageError='Local storage could not be read'}
+let baseline=docs(), FBX=null,AUTHED=false,who='',ready={},snapErr={},unsubs={},retryT={},denied=false,lastErr='',lastAck=0,lastServer=0,checking=false,busy=false,epoch=0,cloud={teams:[],games:[]};
+const V2={lost:[],get dirty(){return Object.fromEntries(J.queue.map(o=>[o.seq,true]))}};
+const setSt=m=>{$('#sv').textContent=m};
+function persist(){try{J.state=S;localStorage.setItem(K3,JSON.stringify(J));storageError='';return true}catch(e){storageError='LOCAL SAVE FAILED — export backup now';return false}}
+function delta(before,after){if(!after)return {remove:true};if(!before)return {create:after};const fields={},unset=[];for(const k of Object.keys(after))if(k!=='plays'&&!eq(before[k],after[k]))fields[k]=after[k];for(const k of Object.keys(before))if(k!=='plays'&&!(k in after))unset.push(k);const old=new Map((before.plays||[]).map(p=>[p.id,p])),next=new Map((after.plays||[]).map(p=>[p.id,p]));return {fields,unset,put:[...next.values()].filter(p=>!eq(old.get(p.id),p)),drop:[...old.keys()].filter(id=>!next.has(id))}}
+function applyDelta(cur,d){if(d.remove)return null;if(d.create){if(cur)throw Error('Existing record conflicts with new record');return clone(d.create)}if(!cur)throw Error('Cloud record missing; restore backup');const x=clean(cur);Object.assign(x,d.fields);for(const k of d.unset)delete x[k];if(d.put.length||d.drop.length){const m=new Map((x.plays||[]).map(p=>[p.id,p]));for(const id of d.drop)m.delete(id);for(const p of d.put)m.set(p.id,p);x.plays=[...m.values()]}return x}
+function save(){const now=docs();for(const key of new Set([...Object.keys(baseline),...Object.keys(now)])){if(!eq(baseline[key],now[key]))J.queue.push({key,seq:++J.seq,delta:delta(baseline[key],now[key])})}baseline=now;persist();renderStatus();flush()}
+const replaceInPlace=(cur,d)=>{for(const k of Object.keys(cur))delete cur[k];Object.assign(cur,clone(d))};
+function fixSel(){if(!team())S.team=S.teams.length?S.teams[0].id:null;if(!game())S.game=null}
+function softR(){if(draft||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')||[...document.querySelectorAll('.sheet')].some(x=>x.id!=='spx'&&getComputedStyle(x).display!='none'))return;R()}
+function reconcile(){if(!ready.teams||!ready.games||migration)return;const pending=new Set(J.queue.map(o=>o.key));for(const k of ['teams','games']){const incoming=cloud[k];const keep=S[k].filter(o=>pending.has(k+'/'+o.id));const next=incoming.filter(o=>!pending.has(k+'/'+o.id)).map(clean);S[k]=[...next,...keep]}fixSel();baseline=docs();persist();softR()}
+function listen(){for(const k of ['teams','games']){if(unsubs[k])continue;const e=epoch;unsubs[k]=FBX.listen(k,info=>{if(e!==epoch||info.fromCache||info.pending)return;cloud[k]=info.docs.map(x=>x.d);ready[k]=true;lastServer=Date.now();delete snapErr[k];if(migration&&ready.teams&&ready.games){V2.lost.push({doc:clone(S)});migration=false;const remote=Object.fromEntries(['teams','games'].flatMap(t=>cloud[t].map(o=>[t+'/'+o.id,clean(o)])));for(const [key,o] of Object.entries(docs()))if(!remote[key])J.queue.push({key,seq:++J.seq,delta:{create:o}});else if(!eq(remote[key],o))lastErr='Legacy copy differs; use backup to recover missing plays';persist()}reconcile();renderStatus();flush()},err=>{if(e!==epoch)return;snapErr[k]=err.code||String(err);unsubs[k]?.();delete unsubs[k];retryT[k]=setTimeout(()=>{if(AUTHED&&e===epoch)listen()},5000);renderStatus()})}}
+async function flush(){if(busy||!AUTHED||!FBX||!navigator.onLine||!ready.teams||!ready.games||storageError||!J.queue.length)return;busy=true;const e=epoch;try{while(J.queue.length&&AUTHED&&e===epoch&&navigator.onLine){const op=J.queue[0];const result=await FBX.commit(op,J.device);if(e!==epoch)return;const [k,id]=op.key.split('/');cloud[k]=cloud[k].filter(x=>x.id!==id);if(result)cloud[k].push(result);J.queue.shift();lastAck=lastServer=Date.now();lastErr='';denied=false;if(!persist())break;reconcile();renderStatus()}}catch(err){lastErr=err.code||err.message||String(err);denied=lastErr==='permission-denied'}finally{busy=false;renderStatus()}}
+async function runCheck(){if(!AUTHED||checking)return null;checking=true;const out={err:'',cloud:{},diff:[]};try{for(const k of ['teams','games']){const info=await FBX.fetch(k);out.cloud[k]=info.docs.length;cloud[k]=info.docs.map(x=>x.d);ready[k]=true}lastServer=Date.now();reconcile();if(J.queue.length)out.diff.push(J.queue.length+' operations pending');delete snapErr.check}catch(e){out.err=e.code||String(e);snapErr.check=out.err}finally{checking=false;renderStatus()}return out}
+async function kickSync(){listen();flush();return runCheck()}
+function renderStatus(){const e=$('#sv');if(!e)return;let m,s='warn';const n=J.queue.length;if(storageError){s='bad';m=storageError}else if(lastErr||Object.values(snapErr).some(Boolean)){s='bad';m='SYNC ERROR: '+(lastErr||Object.values(snapErr).find(Boolean))+' · '+n+' pending'}else if(!AUTHED)m='Not signed in · '+n+' pending';else if(!navigator.onLine)m='OFFLINE · '+n+' saved locally';else if(n)m='SYNCING · '+n+' pending';else if(!ready.teams||!ready.games||Date.now()-lastServer>45000)m='Cloud not recently verified';else{s='ok';m='LIVE · Cloud confirmed '+new Date(lastServer).toLocaleTimeString()}e.textContent=m;e.dataset.s=s}
+window.startSync=(fb,email)=>{FBX=fb;AUTHED=true;who=email||'';epoch++;ready={};listen();renderStatus()};
+window.stopSync=()=>{AUTHED=false;epoch++;for(const f of Object.values(unsubs))f();unsubs={};ready={};for(const t of Object.values(retryT))clearTimeout(t);renderStatus()};
+function wake(){if(AUTHED){listen();flush();runCheck()}renderStatus()}
+addEventListener('online',wake);addEventListener('offline',renderStatus);addEventListener('focus',wake);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});setInterval(()=>{flush();if(AUTHED&&!document.hidden&&Date.now()-lastServer>30000)runCheck();renderStatus()},5000);
+if(migration){try{localStorage.setItem('fft_legacy_backup',JSON.stringify(S))}catch(e){storageError='Legacy backup failed'}}else persist();
+/* backup and details panel */
+function exportBackup(){const b=new Blob([JSON.stringify({app:'lady-bulldogs',v:3,saved:new Date().toISOString(),teams:S.teams,games:S.games,olderCopies:V2.lost,pending:J.queue,legacy:JSON.parse(localStorage.getItem('fft_legacy_backup')||'null')},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='lady-bulldogs-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+async function importBackup(file){let j;try{j=JSON.parse(await file.text())}catch(e){return dlg('Could not read file',[{t:'That is not a backup file from this app.'}],'OK')}
+ if(!j||!Array.isArray(j.teams)||!Array.isArray(j.games))return dlg('Could not read file',[{t:'That file does not look like a backup from this app.'}],'OK');
+ const r=await dlg('Restore backup?',[{t:'Adds or replaces '+j.teams.length+' teams and '+j.games.length+' games from the file ('+(j.saved||'').slice(0,10)+'). Nothing else is removed. It then syncs to every device.'}],'Restore');if(!r)return;
+ for(const kind of['teams','games'])j[kind].forEach(d=>{if(!d||!d.id)return;const i=S[kind].findIndex(x=>x.id==d.id);if(i<0)S[kind].push(d);else replaceInPlace(S[kind][i],d)});
+ fixSel();save();R()}
+function syncPanel(){const o=document.createElement('div');o.className='sheet';o.id='spx';
+ const draw=(res)=>{const n=Object.keys(V2.dirty).length,np=S.games.reduce((a,g)=>a+(g.plays||[]).length,0),on=navigator.onLine,tm=t=>t?new Date(t).toLocaleTimeString():'never';
+  const row=(a,b)=>`<div class="row" style="margin:2px 0"><span class="mu">${esc(a)}</span><span>${esc(b)}</span></div>`;
+  o.innerHTML=`<div class="box"><h2>Sync details</h2>${row('Site version',SITE_VERSION)}${row('Signed in as',who||(window.FB?'not signed in':'sync not loaded'))}${row('Internet',on?'online':'offline')}${row('Cloud connection',snapErr.teams||snapErr.games?'error: '+(snapErr.teams||snapErr.games):ready.teams&&ready.games?'connected':'connecting')}${row('Last contact with cloud',tm(lastServer))}${row('Last save confirmed',tm(lastAck))}${row('Waiting to upload',n+' change'+(n==1?'':'s'))}${row('Last error',lastErr||snapErr.check||'none')}${row('On this device',S.teams.length+' teams, '+S.games.length+' games, '+np+' plays')}${V2.lost.length?row('Older copies kept in backup',V2.lost.length):''}${denied?'<p class="x">The cloud database refused to save. In Firebase open Firestore Database, then Rules, paste the rules from the site folder and press Publish.</p>':''}${!window.FB?'<p class="x">The cloud code did not load. Check that every file from the zip, including firebase-config.js, is uploaded to GitHub, then refresh this page.</p>':''}${res?`<div class="card"><b>${esc(res.err?'Check failed: '+res.err:'Cloud has '+res.cloud.teams+' teams and '+res.cloud.games+' games.')}</b>${res.diff&&res.diff.length?'<br><small>'+res.diff.slice(0,8).map(esc).join('<br>')+'</small>':res.err?'':'<br><small>This device matches the cloud.</small>'}</div>`:''}<div class="row" style="flex-wrap:wrap;gap:6px"><button class="b chip" data-p="kick">Reconnect now</button><button class="b chip" data-p="check">Check cloud</button><button class="b chip" data-p="exp">Download backup</button><button class="b chip" data-p="imp">Restore backup</button><button class="b pri chip" data-p="x">Close</button></div><input type="file" id="bkf" accept=".json,application/json" style="display:none"></div>`};
+ draw();document.body.appendChild(o);
+ o.addEventListener('change',e=>{if(e.target.id=='bkf'&&e.target.files[0]){importBackup(e.target.files[0]);e.target.value=''}});
+ o.addEventListener('click',async e=>{const b=e.target.closest('[data-p]');if(!b){if(e.target===o)o.remove();return}const p=b.dataset.p;
+  if(p=='x')o.remove();else if(p=='exp')exportBackup();else if(p=='imp')o.querySelector('#bkf').click();
+  else if(p=='check'){b.textContent='Checking...';draw(await runCheck()||{err:'not signed in',cloud:{},diff:[]})}
+  else if(p=='kick'){b.textContent='Reconnecting...';await kickSync();draw()}});
+ return o}
+document.addEventListener('click',e=>{if(e.target.closest('#sv')&&!document.getElementById('spx'))syncPanel()});
 R();
 </script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot,getDocsFromServer,serverTimestamp,disableNetwork,enableNetwork,runTransaction}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{firebaseConfig}from"./firebase-config.js";
 const app=initializeApp(firebaseConfig),auth=getAuth(app);
-let fdb;try{fdb=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){fdb=getFirestore(app)}
-const T=p=>navigator.onLine?Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({code:'unavailable'}),8000))]):Promise.reject({code:'unavailable'});
-const shim={collection:k=>({onSnapshot:(cb,er)=>onSnapshot(collection(fdb,k),cb,er),doc:id=>({set:o=>T(setDoc(doc(fdb,k,id),o)),delete:()=>T(deleteDoc(doc(fdb,k,id)))})})};
+let fdb;try{fdb=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()}),experimentalAutoDetectLongPolling:true})}catch(e){try{fdb=initializeFirestore(app,{experimentalAutoDetectLongPolling:true})}catch(e2){fdb=getFirestore(app)}}
+const norm=s=>({fromCache:s.metadata.fromCache,pending:s.metadata.hasPendingWrites,docs:s.docs.map(x=>({id:x.id,d:x.data()})),changes:s.docChanges().map(c=>({t:c.type,id:c.doc.id,d:c.doc.data()}))});
+window.FB={
+commit:(op,device)=>runTransaction(fdb,async tx=>{const [k,id]=op.key.split('/'),ref=doc(fdb,k,id),receipt=doc(fdb,'syncReceipts',device);const r=await tx.get(receipt),snap=await tx.get(ref),cur=snap.exists()?snap.data():null;if((r.data()?.seq||0)>=op.seq)return cur;const next=applyDelta(cur,op.delta);if(next)tx.set(ref,{...next,su:serverTimestamp()});else tx.delete(ref);tx.set(receipt,{seq:op.seq,uid:auth.currentUser.uid});return next}),
+listen:(k,cb,er)=>onSnapshot(collection(fdb,k),{includeMetadataChanges:true},s=>cb(norm(s)),er),
+set:(k,id,o)=>setDoc(doc(fdb,k,id),Object.assign({},o,{u:Date.now(),su:serverTimestamp()})),
+del:(k,id)=>deleteDoc(doc(fdb,k,id)),
+fetch:async k=>norm(await getDocsFromServer(collection(fdb,k))),
+kick:async()=>{try{await disableNetwork(fdb)}catch(e){}try{await enableNetwork(fdb)}catch(e){}}};
 const ov=document.createElement('div');ov.className='sheet';ov.style.display='none';
 ov.innerHTML='<div class="box"><h2>Lady Bulldogs Flag Football</h2><p class="mu">Coach sign in</p><label class="mu" for="lem">Email</label><input id="lem" type="email" autocomplete="username"><label class="mu" for="lpw">Password</label><input id="lpw" type="password" autocomplete="current-password"><p id="lms" class="x"></p><button class="b pri" id="lgo">Sign in</button><button class="b chip" id="lfp" style="margin-top:8px">Forgot password</button></div>';
 document.body.appendChild(ov);
 const q=id=>ov.querySelector('#'+id),msg=t=>{q('lms').textContent=t};
-const why=e=>({'auth/invalid-credential':'That email or password is not right.','auth/invalid-email':'Check the email address.','auth/missing-password':'Enter your password.','auth/too-many-requests':'Too many tries. Wait a few minutes or reset your password.','auth/network-request-failed':'No connection. Try again with a signal.'}[e&&e.code]||'Could not sign in.');
+const why=e=>({'auth/invalid-credential':'That email or password is not right.','auth/invalid-email':'Check the email address.','auth/missing-password':'Enter your password.','auth/too-many-requests':'Too many tries. Wait a few minutes or reset your password.','auth/network-request-failed':'No connection. Try again with a signal.'}[e&&e.code]||'Could not sign in ('+(e&&e.code||'error')+').');
 q('lgo').onclick=()=>{msg('');signInWithEmailAndPassword(auth,q('lem').value.trim(),q('lpw').value).catch(e=>msg(why(e)))};
 ov.addEventListener('keydown',e=>{if(e.key=='Enter')q('lgo').click()});
 q('lfp').onclick=()=>{const m=q('lem').value.trim();if(!m){msg('Type your email first, then tap Forgot password.');return}sendPasswordResetEmail(auth,m).then(()=>msg('If that email has an account, a reset link was sent.')).catch(e=>msg(why(e)))};
 window.fbSignOut=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{if(u){ov.style.display='none';startSync(shim)}else{stopSync();ov.style.display='flex'}});
+onAuthStateChanged(auth,u=>{if(u){ov.style.display='none';startSync(window.FB,u.email)}else{stopSync();ov.style.display='flex'}});
 </script>
 </body></html>
