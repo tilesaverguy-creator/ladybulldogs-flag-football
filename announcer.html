@@ -80,16 +80,16 @@ case'opp':return `Opponent scores ${d.pts}`;
 case'to':return `Timeout: ${d.side=='us'?'Us':'Opponent'}`;
 case'pos':return `${d.reason}: ${d.fieldAfter.side==='us'?'Us':'Opponent'} ball, ${spotName(d.fieldAfter.x)}, ${situation(d.fieldAfter)}`;case'pen':return `Penalty on ${d.side=='Us'?'us'+(d.p?' '+nm(d.p):''):'opponent'}: ${d.type}`}}
 const pts=p=>p.tr?(p.good=='Good'?p.tr:0):p.a=='conv'?(p.good=='Good'?(p.pts=='2-point'?2:1):0):p.sc||0;
-const qpts=(g,side,q)=>{const m=(g.adj||{})[side+q];if(m!==undefined)return m;return g.plays.filter(p=>(p.q||1)==q&&(side=='us'?p.a!='opp':p.a=='opp')).reduce((s,p)=>s+(side=='us'?pts(p):(p.pts||0)),0)};
+const qpts=(g,side,q)=>{const m=(g.adj||{})[side+q];if(m!==undefined)return m;return g.plays.filter(p=>(p.q||1)==q&&(side=='us'?p.a!='opp'&&!p.oppTD:p.a=='opp'||p.oppTD)).reduce((s,p)=>s+(side=='us'?pts(p):(p.oppTD?6:p.pts||0)),0)};
 const ours=g=>[1,2,3,4].reduce((s,q)=>s+qpts(g,'us',q),0);
 const theirs=g=>[1,2,3,4].reduce((s,q)=>s+qpts(g,'opp',q),0);
 const ft=g=>{const e=g.ev||'Non-league';if(ofl&&g.opp!=ofl)return false;return flt=='all'||(flt=='league'&&e=='League')||(flt=='non'&&(e=='Non-league'||e=='Tournament'))||(flt=='play'&&e=='Playoff')};
 function agg(tid,only){const gs=S.games.filter(g=>g.team==tid&&(only?g.id==only:ft(g))),D={};
 const r=n=>D[n]||(D[n]={x1a:0,x1m:0,x2a:0,x2m:0,itd:0,prtd:0,sd:0,sdy:0,tg:0,dr:0,pc:0,pa:0,py:0,pl:0,ptd:0,pi:0,car:0,ry:0,rl:0,rtd:0,rec:0,cy:0,cl:0,ctd:0,solo:0,asst:0,fpl:0,sk:0,ydl:0,hur:0,int:0,iy:0,pd:0,pu:0,puy:0,pul:0,i20:0,pr:0,pry:0,prl:0,fc:0,td:0,xa:0,pat:0,tp:0});
-gs.forEach(g=>g.plays.forEach(p=>{const T=p.sc==6,mx=Math.max;if(p.tr){const q=r(p.a=='pass'?(p.rec||p.qb):p.p),m=p.good=='Good';if(p.tr==2){q.x2a++;if(m){q.x2m++;q.tp+=2}}else{q.x1a++;if(m){q.x1m++;q.tp+=1}}return}
+gs.forEach(g=>g.plays.forEach(p=>{const T=p.sc==6&&!p.tr,mx=Math.max;if(p.tr){const q=r(p.a=='pass'?(p.rec||p.qb):p.p),m=p.good=='Good';if(p.tr==2){q.x2a++;if(m){q.x2m++;q.tp+=2}}else{q.x1a++;if(m){q.x1m++;q.tp+=1}}if(!p.includeTryStats)return}
 if(p.a=='pass'){const q=r(p.qb);if(p.res=='Sacked'){q.sd++;q.sdy+=p.yds}else q.pa++;if(p.res=='Complete'){q.pc++;q.py+=p.yds;q.pl=mx(q.pl,p.yds);const c=r(p.rec);c.rec++;c.tg++;c.cy+=p.yds;c.cl=mx(c.cl,p.yds);if(T){q.ptd++;c.ctd++;c.td++}}else if(p.res=='Interception')q.pi++;if(p.res=='Incomplete'&&p.rec){const c=r(p.rec);c.tg++;if(p.drop=='Dropped')c.dr++}}
 if(p.a=='run'){const q=r(p.p);q.car++;q.ry+=p.yds;q.rl=mx(q.rl,p.yds);if(T){q.rtd++;q.td++}}
-if(p.a=='fp'){const a=r(p.p);if(p.p2){a.asst++;r(p.p2).asst++}else a.solo++;if(p.kind!='Flag pull')a.fpl++;if(p.kind=='Sack'){a.sk++;a.ydl+=p.yds}}
+if(p.flagPull)r(p.flagPull).solo++;if(p.a=='fp'){const a=r(p.p);if(p.p2){a.asst++;r(p.p2).asst++}else a.solo++;if(p.kind!='Flag pull')a.fpl++;if(p.kind=='Sack'){a.sk++;a.ydl+=p.yds}}
 if(p.a=='hur')r(p.p).hur++;if(p.a=='pd')r(p.p).pd++;
 if(p.a=='int'){const q=r(p.p);q.int++;q.iy+=p.yds;if(T){q.td++;q.itd++}}
 if(p.a=='punt'){const q=r(p.p);q.pu++;q.puy+=p.yds;q.pul=mx(q.pul,p.yds);if(p.in20=='Yes')q.i20++}
